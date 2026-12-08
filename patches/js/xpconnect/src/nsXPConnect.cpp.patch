@@ -1,0 +1,18 @@
+diff --git a/js/xpconnect/src/nsXPConnect.cpp b/js/xpconnect/src/nsXPConnect.cpp
+index fd650a5..a6c837d 100644
+--- a/js/xpconnect/src/nsXPConnect.cpp
++++ b/js/xpconnect/src/nsXPConnect.cpp
+@@ -103,11 +103,11 @@ static void InitJSEngine() {
+                 javascript_options_other_processes_disable_jit()) {
+     JS::DisableJitBackend();
+   }
+-#ifdef XP_IOS
++/*#ifdef XP_IOS
+   else if (IsLockdownModeEnabled()) {
+     JS::DisableJitBackend();
+   }
+-#endif
++#endif*/ // Disable JIT prevention when using LDM
+ 
+   // Set all JS::Prefs.
+   SET_JS_PREFS_FROM_BROWSER_PREFS;
