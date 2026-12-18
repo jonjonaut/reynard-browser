@@ -7,11 +7,15 @@
 
 import UIKit
 
-final class PrivateBrowsingCollectionViewCell: UICollectionViewCell {
+final class PrivateBrowsingCollectionViewCell: UICollectionViewCell, HomepageBackdropCapturing {
     private enum UX {
         static let horizontalInset: CGFloat = 2
         static let sectionBottomSpacing: CGFloat = 24
         static let cornerRadius: CGFloat = 17
+        static let shadowOpacity: Float = 0.08
+        static let shadowRadius: CGFloat = 5
+        static let shadowOffsetWidth: CGFloat = 0
+        static let shadowOffsetHeight: CGFloat = 2
         static let titleFontSize: CGFloat = 28
         static let messageFontSize: CGFloat = 17
         static let labelSpacing: CGFloat = 10
@@ -34,6 +38,7 @@ final class PrivateBrowsingCollectionViewCell: UICollectionViewCell {
         view.translatesAutoresizingMaskIntoConstraints = false
         view.layer.cornerCurve = .continuous
         view.layer.cornerRadius = UX.cornerRadius
+        view.insetsLayoutMarginsFromSafeArea = false
         view.clipsToBounds = true
         view.backgroundColor = .clear
         return view
@@ -104,6 +109,19 @@ final class PrivateBrowsingCollectionViewCell: UICollectionViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layer.shadowPath = UIBezierPath(roundedRect: cardView.frame, cornerRadius: UX.cornerRadius).cgPath
+    }
+    
+    func setBackdropCaptureView(_ captureView: UIView, groupName: String) {
+        blurView.setHomepageBackdropCaptureView(captureView, groupName: groupName)
+    }
+    
+    func setUsesVibrantAppearance(_ usesVibrantAppearance: Bool) {
+        layer.shadowOpacity = usesVibrantAppearance ? 0 : UX.shadowOpacity
+    }
+    
     func configure(contentMode: HomepageContentMode) {
         cardView.directionalLayoutMargins = contentInsets(for: contentMode)
     }
@@ -118,6 +136,9 @@ final class PrivateBrowsingCollectionViewCell: UICollectionViewCell {
     
     private func configureAppearance() {
         contentView.backgroundColor = .clear
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowRadius = UX.shadowRadius
+        layer.shadowOffset = CGSize(width: UX.shadowOffsetWidth, height: UX.shadowOffsetHeight)
     }
     
     private func configureHierarchy() {

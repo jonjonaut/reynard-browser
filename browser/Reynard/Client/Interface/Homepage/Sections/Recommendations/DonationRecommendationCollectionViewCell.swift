@@ -7,11 +7,15 @@
 
 import UIKit
 
-final class DonationRecommendationCollectionViewCell: UICollectionViewCell {
+final class DonationRecommendationCollectionViewCell: UICollectionViewCell, HomepageBackdropCapturing {
     private enum UX {
         static let horizontalInset: CGFloat = 2
         static let sectionBottomSpacing: CGFloat = 24
         static let cornerRadius: CGFloat = 17
+        static let shadowOpacity: Float = 0.08
+        static let shadowRadius: CGFloat = 5
+        static let shadowOffsetWidth: CGFloat = 0
+        static let shadowOffsetHeight: CGFloat = 2
         static let borderWidth: CGFloat = 2
         static let labelSpacing: CGFloat = 8
         static let buttonStackTopSpacing: CGFloat = 14
@@ -52,6 +56,7 @@ final class DonationRecommendationCollectionViewCell: UICollectionViewCell {
         view.layer.cornerRadius = UX.cornerRadius
         view.layer.borderColor = UIColor.systemYellow.cgColor
         view.layer.borderWidth = UX.borderWidth
+        view.insetsLayoutMarginsFromSafeArea = false
         view.clipsToBounds = true
         view.backgroundColor = .clear
         return view
@@ -161,9 +166,22 @@ final class DonationRecommendationCollectionViewCell: UICollectionViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layer.shadowPath = UIBezierPath(roundedRect: cardView.frame, cornerRadius: UX.cornerRadius).cgPath
+    }
+    
     override func preferredLayoutAttributesFitting(_ layoutAttributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
         updateActionButtonLayout(cardWidth: layoutAttributes.size.width - (UX.horizontalInset * 2))
         return super.preferredLayoutAttributesFitting(layoutAttributes)
+    }
+    
+    func setBackdropCaptureView(_ captureView: UIView, groupName: String) {
+        blurView.setHomepageBackdropCaptureView(captureView, groupName: groupName)
+    }
+    
+    func setUsesVibrantAppearance(_ usesVibrantAppearance: Bool) {
+        layer.shadowOpacity = usesVibrantAppearance ? 0 : UX.shadowOpacity
     }
     
     func configure(contentMode: HomepageContentMode) {
@@ -205,6 +223,9 @@ final class DonationRecommendationCollectionViewCell: UICollectionViewCell {
         contentView.backgroundColor = .clear
         clipsToBounds = false
         contentView.clipsToBounds = false
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowRadius = UX.shadowRadius
+        layer.shadowOffset = CGSize(width: UX.shadowOffsetWidth, height: UX.shadowOffsetHeight)
     }
     
     private func configureHierarchy() {
