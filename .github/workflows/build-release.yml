@@ -38,7 +38,7 @@ jobs:
     name: Build release packages
     needs: resolve-tag
     if: >-
-      ${{ !cancelled() && github.repository_owner == 'minh-ton' &&
+      ${{ !cancelled() &&
         (github.event_name == 'push' || needs.resolve-tag.result == 'success') }}
     uses: ./.github/workflows/build.yml
     with:
